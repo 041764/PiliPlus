@@ -57,6 +57,7 @@ import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
+import 'package:PiliPlus/utils/filtering_text.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
@@ -393,6 +394,49 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       FlutterVolumeController.removeListener();
     }
     super.dispose();
+  }
+
+  // 自定义倍速
+  Future<void> _showCustomSpeedDialog() async {
+    var input = plPlayerController.playbackSpeed.toString();
+    final result = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('自定义倍速'),
+        content: TextFormField(
+          autofocus: true,
+          initialValue: input,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: FilteringText.decimal,
+          decoration: const InputDecoration(
+            labelText: '倍速',
+            hintText: '0.1 ~ 4.0',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => input = value,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () {
+              final val = double.tryParse(input);
+              if (val == null || val < 0.1 || val > 4.0) {
+                SmartDialog.showToast('请输入 0.1 ~ 4.0 之间的倍速');
+                return;
+              }
+              Navigator.of(dialogContext).pop(val);
+            },
+            child: const Text('确认'),
+          ),
+        ],
+      ),
+    );
+    if (result != null) {
+      plPlayerController.setPlaybackSpeed(result);
+    }
   }
 
   // 动态构建底部控制条
@@ -739,21 +783,31 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           initialValue: plPlayerController.playbackSpeed,
           color: Colors.black.withValues(alpha: 0.8),
           itemBuilder: (context) {
-            return plPlayerController.speedList
-                .map(
-                  (double speed) => PopupMenuItem<double>(
-                    height: 35,
-                    padding: const EdgeInsets.only(left: 30),
-                    value: speed,
-                    onTap: () => plPlayerController.setPlaybackSpeed(speed),
-                    child: Text(
-                      "${speed}X",
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                      semanticsLabel: "$speed倍速",
-                    ),
+            return [
+              ...plPlayerController.speedList.map(
+                (double speed) => PopupMenuItem<double>(
+                  height: 35,
+                  padding: const EdgeInsets.only(left: 30),
+                  value: speed,
+                  onTap: () => plPlayerController.setPlaybackSpeed(speed),
+                  child: Text(
+                    "${speed}X",
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    semanticsLabel: "$speed倍速",
                   ),
-                )
-                .toList();
+                ),
+              ),
+              PopupMenuItem<double>(
+                height: 35,
+                padding: const EdgeInsets.only(left: 30),
+                value: -1.0,
+                onTap: _showCustomSpeedDialog,
+                child: const Text(
+                  '自定义…',
+                  style: TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              ),
+            ];
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),

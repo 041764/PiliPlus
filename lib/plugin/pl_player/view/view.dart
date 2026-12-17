@@ -435,7 +435,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
     );
     if (result != null) {
-      plPlayerController.setPlaybackSpeed(result);
+      plPlayerController.setPlaybackSpeed(result, persist: true);
     }
   }
 
@@ -789,7 +789,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   height: 35,
                   padding: const EdgeInsets.only(left: 30),
                   value: speed,
-                  onTap: () => plPlayerController.setPlaybackSpeed(speed),
+                  onTap: () =>
+                      plPlayerController.setPlaybackSpeed(speed, persist: true),
                   child: Text(
                     "${speed}X",
                     style: const TextStyle(color: Colors.white, fontSize: 13),

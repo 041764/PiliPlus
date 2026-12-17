@@ -902,6 +902,9 @@ abstract final class Pref {
   static double get playSpeedDefault =>
       _video.get(VideoBoxKey.playSpeedDefault, defaultValue: 1.0);
 
+  static Future<void> setPlaySpeedDefault(double value) =>
+      _video.put(VideoBoxKey.playSpeedDefault, value);
+
   static double get longPressSpeedDefault =>
       _video.get(VideoBoxKey.longPressSpeedDefault, defaultValue: 3.0);
 

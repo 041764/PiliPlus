@@ -1195,13 +1195,18 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   /// 设置倍速
-  Future<void> setPlaybackSpeed(double speed) async {
+  Future<void> setPlaybackSpeed(double speed, {bool persist = false}) async {
     lastPlaybackSpeed = playbackSpeed;
 
     if (speed == _videoPlayerController?.state.rate) return;
 
     await _videoPlayerController?.setRate(speed);
-    if (!isLive) _playbackSpeed.value = speed;
+    if (!isLive) {
+      _playbackSpeed.value = speed;
+      if (persist) {
+        await Pref.setPlaySpeedDefault(speed);
+      }
+    }
     _updatePlaybackState();
     if (danmakuController != null) {
       try {
